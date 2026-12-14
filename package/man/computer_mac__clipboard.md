@@ -1,6 +1,6 @@
 #### Description
 
-The `clipboard` command groups clipboard operations: `copy`, `paste`, and `read`. Text only, for now.
+The `clipboard` command groups clipboard operations: `copy`, `paste`, and `clipboard read`. Text only, for now.
 
 #### Usage
 

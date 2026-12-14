@@ -3,10 +3,12 @@
 Minimizes a window to the Dock by setting its accessibility `AXMinimized` attribute, in the background, and
 waits (up to 3s) until the window reports it is minimized.
 
+With `--format interactive`, successful actions on an app include the updated `state` when available. If `stateNote` appears, inspect the app before continuing. Use `--format json` for the original receipt.
+
 #### Usage
 
 ```bash
-aux4 computer mac window minimize [--app <name>] [--title <title> | --index <n>] [--mode <auto|background|foreground>]
+aux4 computer mac window minimize [--app <name>] [--title <title> | --index <n>] [--mode <auto|background|foreground>] [--format interactive|json]
 ```
 
 --app     App whose window to use: name or bundle id (default: the frontmost app)

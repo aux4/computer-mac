@@ -44,3 +44,18 @@ AUX4_COMPUTER_MAC_DENY_PERMISSIONS=1 aux4 computer mac window list Finder
 Accessibility permission not granted*?
 ```
 
+
+
+# aux4 computer mac window list
+
+## listing on-screen windows
+
+### should return an array of windows
+
+```execute
+aux4 computer mac window list | jq '(.windows | type) == "array"'
+```
+
+```expect
+true
+```

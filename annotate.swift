@@ -232,8 +232,8 @@ func annotateScreenshot(_ image: CGImage, region: CGRect, capturedWindow: CGRect
     if all.count > shown.count || cutShort {
         out["truncated"] = true
         out["note"] = cutShort
-            ? "stopped walking a large accessibility tree: showing \(shown.count) marks; use --app for one window or 'find' for more"
-            : "showing \(shown.count) of \(all.count) marks (--limit \(limit)); raise --limit or use 'find'"
+            ? "stopped walking a large accessibility tree: showing \(shown.count) marks; use --app for one window or 'element find' for more"
+            : "showing \(shown.count) of \(all.count) marks (--limit \(limit)); raise --limit or use 'element find'"
     }
     if windows.isEmpty { out["note"] = "no accessibility window found for the captured area: no marks drawn" }
     let drawn = drawMarks(image, boxes, pixelsPerPoint: k) ?? image

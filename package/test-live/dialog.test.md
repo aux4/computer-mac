@@ -9,13 +9,13 @@ its window, and a force-quit refusal on a session app (Finder).
 ```
 
 ```beforeAll
-aux4 computer mac open TextEdit > /dev/null
+aux4 computer mac app open TextEdit > /dev/null
 aux4 computer mac wait --app TextEdit --timeout 20s > /dev/null
 sleep 1
 ```
 
 ```afterAll
-aux4 computer mac quit TextEdit --force true > /dev/null 2>&1 || true
+aux4 computer mac app quit TextEdit --force true > /dev/null 2>&1 || true
 ```
 
 ## close with an unsaved document
@@ -23,7 +23,7 @@ aux4 computer mac quit TextEdit --force true > /dev/null 2>&1 || true
 ### should report no dialog yet
 
 ```execute
-aux4 computer mac dialog --app TextEdit | jq -c '.dialog'
+aux4 computer mac dialog read --app TextEdit | jq -c '.dialog'
 ```
 
 ```expect
@@ -37,16 +37,16 @@ null
 ```
 
 ```execute
-aux4 computer mac type "Unsaved by aux4/computer-mac CI" --app TextEdit --mode foreground > /dev/null
+aux4 computer mac keyboard type "Unsaved by aux4/computer-mac CI" --app TextEdit --mode foreground > /dev/null
 aux4 computer mac wait --app TextEdit --text "Unsaved by aux4/computer-mac CI" --source ax --timeout 10s > /dev/null
-CLOSE=$(aux4 computer mac state --app TextEdit | jq -r '[.elements[] | select(.subrole == "AXCloseButton")][0].ref // empty')
+CLOSE=$(aux4 computer mac state --format json --app TextEdit | jq -r '[.elements[] | select(.subrole == "AXCloseButton")][0].ref // empty')
 if [ -n "$CLOSE" ]; then
-  aux4 computer mac click --element "$CLOSE" --app TextEdit --mode background > /dev/null
+  aux4 computer mac element click --element "$CLOSE" --app TextEdit --mode background > /dev/null
 else
-  aux4 computer mac menu --app TextEdit --path "File > Close" > /dev/null
+  aux4 computer mac menu click --app TextEdit --path "File > Close" > /dev/null
 fi
 for i in $(seq 1 25); do
-  aux4 computer mac dialog --app TextEdit > /tmp/computer-mac-dialog.json
+  aux4 computer mac dialog read --app TextEdit > /tmp/computer-mac-dialog.json
   jq -e '.dialog != null' /tmp/computer-mac-dialog.json > /dev/null && break
   sleep 0.2
 done
@@ -61,8 +61,8 @@ jq -c '{isSheetOrPanel: (.dialog.kind == "sheet" or .dialog.kind == "save-panel"
 
 ```execute
 BUTTON=$(jq -r '[.dialog.buttons[].title | select(test("^(Delete|Don.t Save)$"))][0] // empty' /tmp/computer-mac-dialog.json)
-aux4 computer mac dialog --app TextEdit --press "$BUTTON" --mode background | jq -c --arg b "$BUTTON" '{closed, mode, pressed: (.pressed == $b)}'
-aux4 computer mac dialog --app TextEdit | jq -c '.dialog'
+aux4 computer mac dialog click --app TextEdit --button "$BUTTON" --mode background | jq -c --arg b "$BUTTON" '{closed, mode, pressed: (.pressed == $b)}'
+aux4 computer mac dialog read --app TextEdit | jq -c '.dialog'
 ```
 
 ```expect:partial
@@ -84,16 +84,16 @@ same describeElement/axLabel path so they get the same fallback.
 ```
 
 ```execute
-aux4 computer mac menu --app TextEdit --path "File > New" > /dev/null
+aux4 computer mac menu click --app TextEdit --path "File > New" > /dev/null
 for i in $(seq 1 25); do
   [ "$(aux4 computer mac window list TextEdit | jq '[.windows[] | select(.subrole == null)] | length')" -gt 0 ] && break
   sleep 0.2
 done
-aux4 computer mac type "Save panel label test" --app TextEdit --mode foreground > /dev/null
+aux4 computer mac keyboard type "Save panel label test" --app TextEdit --mode foreground > /dev/null
 aux4 computer mac wait --app TextEdit --text "Save panel label test" --source ax --timeout 10s > /dev/null
-aux4 computer mac shortcut cmd+s --app TextEdit > /dev/null
+aux4 computer mac keyboard shortcut cmd+s --app TextEdit > /dev/null
 for i in $(seq 1 25); do
-  aux4 computer mac dialog --app TextEdit > /tmp/computer-mac-save-panel.json
+  aux4 computer mac dialog read --app TextEdit > /tmp/computer-mac-save-panel.json
   jq -e '.dialog != null' /tmp/computer-mac-save-panel.json > /dev/null && break
   sleep 0.2
 done
@@ -111,15 +111,15 @@ jq -c '{nameFieldLabel: ([.dialog.fields[] | select(.role == "AXTextField") | .l
 ```
 
 ```execute
-aux4 computer mac dialog --app TextEdit --press Cancel --mode background | jq -c '{closed, pressed}'
-aux4 computer mac menu --app TextEdit --path "File > Close" > /dev/null
+aux4 computer mac dialog click --app TextEdit --button Cancel --mode background | jq -c '{closed, pressed}'
+aux4 computer mac menu click --app TextEdit --path "File > Close" > /dev/null
 for i in $(seq 1 25); do
-  aux4 computer mac dialog --app TextEdit > /tmp/computer-mac-save-panel-close.json
+  aux4 computer mac dialog read --app TextEdit > /tmp/computer-mac-save-panel-close.json
   jq -e '.dialog != null' /tmp/computer-mac-save-panel-close.json > /dev/null && break
   sleep 0.2
 done
 BUTTON=$(jq -r '[.dialog.buttons[].title | select(test("^(Delete|Don.t Save)$"))][0] // empty' /tmp/computer-mac-save-panel-close.json)
-aux4 computer mac dialog --app TextEdit --press "$BUTTON" --mode background | jq -c --arg b "$BUTTON" '{closed: true, pressed: (.pressed == $b)}'
+aux4 computer mac dialog click --app TextEdit --button "$BUTTON" --mode background | jq -c --arg b "$BUTTON" '{closed: true, pressed: (.pressed == $b)}'
 ```
 
 ```expect:partial
@@ -137,7 +137,7 @@ aux4 computer mac dialog --app TextEdit --press "$BUTTON" --mode background | jq
 
 ```execute
 echo "Opened by aux4/computer-mac CI" > /tmp/computer-mac-dialog-open-test.txt
-aux4 computer mac open --file /tmp/computer-mac-dialog-open-test.txt --app com.apple.TextEdit --wait 20s | jq -c '{hasFrame: (.window.frame.width > 0), hasTitle: (.window.title | test("computer-mac-dialog-open-test")), bundleId: (.bundleId == "com.apple.TextEdit")}'
+aux4 computer mac app open --file /tmp/computer-mac-dialog-open-test.txt --app com.apple.TextEdit --wait 20s | jq -c '{hasFrame: (.window.frame.width > 0), hasTitle: (.window.title | test("computer-mac-dialog-open-test")), bundleId: (.bundleId == "com.apple.TextEdit")}'
 aux4 computer mac wait --app TextEdit --text "Opened by aux4/computer-mac CI" --source ax --timeout 10s | jq -c '.matches | length > 0'
 ```
 
@@ -155,19 +155,19 @@ true
 ```
 
 ```execute
-aux4 computer mac menu --app TextEdit --path "File > New" > /dev/null
+aux4 computer mac menu click --app TextEdit --path "File > New" > /dev/null
 for i in $(seq 1 25); do
   [ "$(aux4 computer mac window list TextEdit | jq '[.windows[] | select(.subrole == null)] | length')" -gt 0 ] && break
   sleep 0.2
 done
-aux4 computer mac type "Unsaved by aux4/computer-mac CI" --app TextEdit --mode foreground | jq -c '.mode'
+aux4 computer mac keyboard type "Unsaved by aux4/computer-mac CI" --app TextEdit --mode foreground | jq -c '.mode'
 aux4 computer mac wait --app TextEdit --text "Unsaved by aux4/computer-mac CI" --source ax --timeout 10s > /dev/null
 aux4 computer mac window close --app TextEdit > /tmp/computer-mac-close-unsaved.json 2>&1 || true
-jq -c '{closed, hasDialog: (.dialog != null), noted: (.note | test("dialog --app"))}' /tmp/computer-mac-close-unsaved.json
-aux4 computer mac quit TextEdit --timeout 10s > /tmp/computer-mac-quit-blocked.json 2>&1 || true
-jq -c '{terminated, hasButtons: (.dialog.buttons | length > 0), noted: (.note | test("dialog --app"))}' /tmp/computer-mac-quit-blocked.json
+jq -c '{closed, hasDialog: (.dialog != null), noted: (.note | test("dialog click --app"))}' /tmp/computer-mac-close-unsaved.json
+aux4 computer mac app quit TextEdit --timeout 10s > /tmp/computer-mac-quit-blocked.json 2>&1 || true
+jq -c '{terminated, hasButtons: (.dialog.buttons | length > 0), noted: (.note | test("dialog click --app"))}' /tmp/computer-mac-quit-blocked.json
 BUTTON=$(jq -r '[.dialog.buttons[].title | select(test("^(Delete|Don.t Save)$"))][0] // empty' /tmp/computer-mac-quit-blocked.json)
-aux4 computer mac dialog --app TextEdit --press "$BUTTON" --mode background | jq -c --arg b "$BUTTON" '{closed, pressed: (.pressed == $b)}'
+aux4 computer mac dialog click --app TextEdit --button "$BUTTON" --mode background | jq -c --arg b "$BUTTON" '{closed, pressed: (.pressed == $b)}'
 ```
 
 ```expect:partial
@@ -185,12 +185,12 @@ aux4 computer mac dialog --app TextEdit --press "$BUTTON" --mode background | jq
 
 ```execute
 sleep 0.5
-aux4 computer mac quit TextEdit --timeout 10s > /dev/null 2>&1 || true
+aux4 computer mac app quit TextEdit --timeout 10s > /dev/null 2>&1 || true
 for i in $(seq 1 50); do
-  [ "$(aux4 computer mac apps | jq '[.apps[] | select(.name == "TextEdit")] | length')" -eq 0 ] && break
+  [ "$(aux4 computer mac app list | jq '[.apps[] | select(.name == "TextEdit")] | length')" -eq 0 ] && break
   sleep 0.2
 done
-aux4 computer mac apps | jq -c '[.apps[] | select(.name == "TextEdit")] | length'
+aux4 computer mac app list | jq -c '[.apps[] | select(.name == "TextEdit")] | length'
 ```
 
 ```expect
@@ -202,7 +202,7 @@ aux4 computer mac apps | jq -c '[.apps[] | select(.name == "TextEdit")] | length
 ### should refuse to force-quit Finder
 
 ```execute
-aux4 computer mac quit Finder --force true
+aux4 computer mac app quit Finder --force true
 ```
 
 ```error:partial

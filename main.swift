@@ -102,7 +102,7 @@ func cmdPermissions() {
 // MARK: - info (computer provider contract)
 
 // The provider contract version this package implements (aux4/computer refuses a mismatch).
-let providerContract = 1
+let providerContract = 2
 
 // cmdInfo describes this provider for aux4/computer: name, contract, platform, version (read from
 // the package's own .aux4), what it can do, and the permission state.
@@ -134,6 +134,9 @@ func cmdInfo(_ args: [String]) {
             "accessibilityTree": true,
             "ocr": true,
             "annotate": true,
+            "screenshotRegion": true,
+            "screenshotClipboard": true,
+            "scrollDirection": true,
             "menu": true,
             "dialog": true,
             "select": true,
@@ -1230,14 +1233,34 @@ func makeScrollEvent(dx: Int, dy: Int) -> CGEvent? {
 func cmdScroll(_ args: [String]) {
     let xStr = argAt(args, 0)
     let yStr = argAt(args, 1)
-    let dx = parseInt(argAt(args, 2))
-    let dy = parseInt(argAt(args, 3))
+    func delta(_ index: Int, _ flag: String) -> Int {
+        let raw = argAt(args, index)
+        if raw.isEmpty { return 0 }
+        guard let value = Int32(raw), value != .min else { fail("Invalid --\(flag): use an integer") }
+        return Int(value)
+    }
+    let dx = delta(2, "dx")
+    var dy = delta(3, "dy")
+    switch argAt(args, 6) {
+    case "": if dx == 0 && dy == 0 { dy = -200 }
+    case "down", "up":
+        dy = (dy == 0 ? 200 : abs(dy)) * (argAt(args, 6) == "down" ? -1 : 1)
+    default: fail("Invalid --direction: use up or down")
+    }
     let appArg = argAt(args, 4)
     let mode = parseMode(argAt(args, 5))
     requireAccessibility()
 
     var base: [String: Any] = ["dx": dx, "dy": dy]
     if !appArg.isEmpty { base["app"] = appArg }
+    if appArg.isEmpty && xStr.isEmpty && yStr.isEmpty && mode != .background {
+        runAction("scroll", mode: mode, base: base, plan: .inherentlyForeground("wheel at pointer")) {
+            guard let event = makeScrollEvent(dx: dx, dy: dy) else { fail("Cannot create scroll event") }
+            event.post(tap: .cghidEventTap)
+            return [:]
+        }
+        return
+    }
     if isDryRun() {
         runAction("scroll", mode: mode, base: base, plan: .attempt({ .unavailable("dry run") })) { [:] }
         return
@@ -1740,6 +1763,21 @@ func captureImage(filter: SCContentFilter, width: Int, height: Int) async throws
     return try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
 }
 
+// Use the system crosshair and Escape handling. Never read a previous output on cancellation.
+func selectedScreenshot() throws -> CGImage? {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let path = dir.appendingPathComponent("selection.png").path
+    let task = Process()
+    task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+    task.arguments = ["-i", "-s", "-x", "-t", "png", path]
+    task.standardError = FileHandle.nullDevice
+    try task.run()
+    task.waitUntilExit()
+    return task.terminationStatus == 0 ? loadPNG(path) : nil
+}
+
 func cmdScreenshot(_ args: [String]) async {
     let outputArg = argAt(args, 0)
     let displayArg = argAt(args, 1)
@@ -1754,6 +1792,25 @@ func cmdScreenshot(_ args: [String]) async {
     }
     guard markLimit > 0 else {
         fail("Invalid --limit '\(limitArg)': use a positive number")
+    }
+
+    let selection = argAt(args, 7)
+    let clipboard = parseBoolFlag(argAt(args, 8), name: "clipboard")
+    var crop: CGRect?
+    if !selection.isEmpty {
+        guard appArg.isEmpty && !annotate else { fail("--region cannot be combined with --app or --annotate") }
+        if selection != "select" {
+            let parts = selection.components(separatedBy: ",")
+            let n = parts.compactMap { Int32($0) }
+            guard parts.count == 4, n.count == 4, n[0] >= 0, n[1] >= 0, n[2] > 0, n[3] > 0 else {
+                fail("Invalid --region: use x,y,width,height or select")
+            }
+            crop = CGRect(x: Int(n[0]), y: Int(n[1]), width: Int(n[2]), height: Int(n[3]))
+        }
+    }
+    if clipboard && isDryRun() {
+        printJSON(["dryRun": true, "clipboard": true])
+        return
     }
 
     var appWindow: WindowInfo? = nil
@@ -1783,7 +1840,10 @@ func cmdScreenshot(_ args: [String]) async {
     var image: CGImage?
     // The captured area in screen points: what the annotation marks are placed against.
     var region = CGRect.zero
-    if let target = appWindow {
+    if selection == "select" {
+        image = try? selectedScreenshot()
+        if image == nil { fail("Screen selection cancelled or failed") }
+    } else if let target = appWindow {
         region = target.frame
         guard let win = content.windows.first(where: { $0.windowID == target.id }) else {
             fail("No capturable window found for app: \(appArg)")
@@ -1809,6 +1869,12 @@ func cmdScreenshot(_ args: [String]) async {
         }
     }
 
+    if let crop, let full = image {
+        guard CGRect(origin: .zero, size: region.size).contains(crop) else { fail("--region is outside the display") }
+        let pixels = crop.applying(CGAffineTransform(scaleX: CGFloat(full.width) / region.width,
+                                                    y: CGFloat(full.height) / region.height))
+        image = full.cropping(to: pixels)
+    }
     guard let cgImage = image else {
         fail("Failed to capture screenshot")
     }
@@ -1829,24 +1895,25 @@ func cmdScreenshot(_ args: [String]) async {
         }
     }
 
-    let outputPath: String
-    if outputArg.isEmpty {
-        let tmpDir = NSTemporaryDirectory()
-        outputPath = tmpDir + "aux4-computer-mac-\(Int(Date().timeIntervalSince1970 * 1000)).png"
-    } else {
-        outputPath = outputArg
-    }
-
-    guard savePNG(resized, to: outputPath) else {
-        fail("Failed to save screenshot to \(outputPath)")
-    }
-
     var out: [String: Any] = [
-        "path": outputPath,
         "width": resized.width,
         "height": resized.height,
         "scale": Double(resized.width) / Double(max(cgImage.width, 1))
     ]
+    if !clipboard || !outputArg.isEmpty {
+        let path = outputArg.isEmpty ? NSTemporaryDirectory() + "aux4-computer-mac-\(UUID().uuidString).png" : outputArg
+        guard savePNG(resized, to: path) else { fail("Failed to save screenshot to \(path)") }
+        out["path"] = path
+    }
+    if clipboard {
+        guard let png = NSBitmapImageRep(cgImage: resized).representation(using: .png, properties: [:]) else {
+            fail("Failed to encode screenshot")
+        }
+        let board = NSPasteboard.general
+        board.clearContents()
+        guard board.setData(png, forType: .png) else { fail("Failed to write screenshot to clipboard") }
+        out["clipboard"] = true
+    }
     if let win = appWindow {
         out["app"] = appName
         out["window"] = ["id": Int(win.id), "title": win.title, "frame": frameJSON(win.frame)]
@@ -2818,7 +2885,7 @@ let rest = Array(allArgs.dropFirst(2))
 // Input/state commands are recorded in the action log and refused while the stop switch is on.
 if isActionInvocation(command, rest) {
     ActionLog.shared.begin(command, rest)
-    guardStopSwitch(command == "window" ? "window " + argAt(rest, 0).lowercased() : command)
+    guardStopSwitch(actionPath(command, rest))
 }
 
 switch command {
@@ -2861,7 +2928,9 @@ case "dialog": cmdDialog(rest)
 case "log": cmdLog(rest)
 case "stop": cmdStop()
 case "resume": cmdResume()
-case "window": cmdWindow(rest)
+case "window":
+    if argAt(rest, 0) == "list" && argAt(rest, 1).isEmpty { cmdWindows() }
+    else { cmdWindow(rest) }
 case "quit": cmdQuit(rest)
 case "hide": cmdHide(rest, hide: true)
 case "unhide": cmdHide(rest, hide: false)

@@ -36,7 +36,7 @@ jobs:
         shell: bash
         working-directory: package
         run: |
-          aux4 computer mac permissions | tee perms.json
+          aux4 computer mac provider permissions | tee perms.json
           # This job is a publish gate: a runner without the permissions fails it
           # rather than silently skipping the live checks.
           if [ "$(jq -r '.accessibility.granted and .screenRecording.granted' perms.json)" != "true" ]; then
@@ -62,8 +62,8 @@ jobs:
         working-directory: package
         run: |
           mkdir -p "$RUNNER_TEMP/screenshots"
-          aux4 computer mac screenshot --app Calculator --output "$RUNNER_TEMP/screenshots/calculator.png" || true
-          aux4 computer mac screenshot --app TextEdit --output "$RUNNER_TEMP/screenshots/textedit.png" || true
+          aux4 computer mac screen capture --app Calculator --output "$RUNNER_TEMP/screenshots/calculator.png" || true
+          aux4 computer mac screen capture --app TextEdit --output "$RUNNER_TEMP/screenshots/textedit.png" || true
 
       - name: Upload screenshots
         if: always()

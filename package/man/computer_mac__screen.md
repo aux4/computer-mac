@@ -1,21 +1,15 @@
 #### Description
 
-Lists every active display: index (stable for this call, use it with `screenshot --display`), macOS
-display id, whether it's the main display, bounds in screen points, and the backing scale factor (`2` on
-Retina displays). Does not require any special permission.
+List displays, capture images and recognize text.
 
 #### Usage
 
 ```bash
-aux4 computer mac screen
+aux4 computer mac screen <list|capture|ocr> [options]
 ```
 
 #### Example
 
 ```bash
-aux4 computer mac screen
-```
-
-```json
-{"displays":[{"height":982,"id":1,"index":0,"main":true,"scale":2,"width":1512,"x":0,"y":0}]}
+aux4 computer mac screen capture --output screen.png
 ```

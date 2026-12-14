@@ -7,22 +7,22 @@ instead of sleeping for a guessed amount and checking again.
 It checks for one condition:
 
 - **`--text`** (optionally with **`--role`**) — an element or text containing that text. Each check reads
-  the app's accessibility tree first, like `find`; if no element matches, it reads the app's window
-  (or the main display without `--app`) with OCR, like `ocr`. Without `--app`, the accessibility tree of
+  the app's accessibility tree first, like `element find`; if no element matches, it reads the app's window
+  (or the main display without `--app`) with OCR, like `screen ocr`. Without `--app`, the accessibility tree of
   the frontmost app is used.
 - **`--role`** alone — any element with that role (accessibility only).
 - **`--app`** alone — the app is running **and** has an on-screen window. Needs no permission.
 
 Text matching ignores case, whitespace and commas, so `--text 1792` matches `1,792` (and `1 792`), and
-`--text "1,792"` matches `1792`. `ocr --text` matches the same way. `find` is a plain case-insensitive match.
+`--text "1,792"` matches `1792`. `screen ocr --text` matches the same way. `element find` is a plain case-insensitive match.
 
 - **`--gone true`** — the opposite: wait until the text, element or window is no longer there. In `auto`,
   a complete accessibility check with no match counts as gone unless OCR, when it answers quickly,
   still sees the text; a slow or unavailable OCR check never makes "gone" impossible. With
   `--source ocr`, the OCR check has to finish. A check cut short (the app stopped answering) never
   counts as gone.
-- **`--source`** — `auto` (default) as above; `ax` only reads the accessibility tree; `ocr` only reads
-  pixels (no `--role`). In `auto`, OCR is skipped when Screen Recording isn't granted (noted in `notes`).
+- **`--source`** — `auto` (default) as above; `ax` only reads the accessibility tree; `screen ocr` only reads
+  pixels (no `--role`). In `auto`, OCR is skipped when Screen Recording isn't granted (noted in `provider notes`).
 - **`--timeout`** — how long to wait: `500ms`, `10s`, `2m`, or a number of seconds (default `10s`).
 - **`--interval`** — the pause between checks (default `500ms`). Checks never overlap: an OCR check
   can take a few hundred milliseconds, and the next one starts an interval after it finishes. The first
@@ -32,21 +32,21 @@ Text matching ignores case, whitespace and commas, so `--text 1792` matches `1,7
   the accessibility tree meanwhile, and always stops at `--timeout`, whatever is still in flight.
   `seen.ocrPending` is `true` when recognition was still running, and `seen.ocrUnavailable` says why
   OCR couldn't read the window (for example `screen capture did not respond`). When the timeout cut
-  that model preparation short, `notes` says so and `seen.ocrWarmup` is `true`: it finishes in the
+  that model preparation short, `provider notes` says so and `seen.ocrWarmup` is `true`: it finishes in the
   background, so the next OCR check is fast.
 
 `wait` only reads: it never moves the cursor, never brings an app forward, and only reads a window with
 OCR while it is on screen (covered is fine; hidden or on another Space is not seen). It needs the
 Accessibility permission for `ax`/`auto`, and Screen Recording for `--source ocr`.
 
-**On success** (exit `0`) it prints `waited` (seconds), `source` (`ax`, `ocr`, or `app`), the `app` when
-known, and `matches` — the same entries `find` (source `ax`), `ocr` (source `ocr`) or `windows`
-(source `app`) return, ready for `click`. With `--gone`, `matches` is `[]` and `source` is what was
+**On success** (exit `0`) it prints `waited` (seconds), `source` (`ax`, `screen ocr`, or `app`), the `app` when
+known, and `matches` — the same entries `element find` (source `ax`), `screen ocr` (source `screen ocr`) or `window list`
+(source `app`) return, ready for `mouse click`. With `--gone`, `matches` is `[]` and `source` is what was
 checked (`ax+ocr` when both were).
 
 **On timeout** (exit `1`) it prints a JSON error on stderr with the `condition`, the `timeout`, how long it
 `waited`, and what it `seen` on the last check: whether the app was `running` and had a `window`, and the
-first texts from the accessibility tree (`ax`) and OCR (`ocr`) — or, with `--gone`, what was still
+first texts from the accessibility tree (`ax`) and OCR (`screen ocr`) — or, with `--gone`, what was still
 `present`. That tells an agent whether it is waiting for the wrong text, the wrong app, or simply too
 little time.
 
@@ -60,7 +60,7 @@ text        Text to wait for (positional or `--text`)
 --role      Only elements with this accessibility role, e.g. `AXButton`
 --app       App to watch; alone, wait for it to have an on-screen window (default: frontmost app / whole screen)
 --gone      `true` to wait until it's no longer there (default: `false`)
---source    `auto` (default), `ax` or `ocr`
+--source    `auto` (default), `ax` or `screen ocr`
 --timeout   How long to wait (default: `10s`)
 --interval  Pause between checks (default: `500ms`)
 

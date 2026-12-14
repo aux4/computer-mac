@@ -13,5 +13,5 @@ aux4 computer mac <command>
 #### Example
 
 ```bash
-aux4 computer mac permissions
+aux4 computer mac provider permissions
 ```

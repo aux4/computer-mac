@@ -16,13 +16,15 @@ document window (one with an `AXDocument`, i.e. backed by a file), macOS does no
 — only real keystrokes or a menu action do. The title bar shows no unsaved-changes indicator, and closing
 the window discards the pasted text with no "do you want to save?" prompt. In that case the output adds
 `"documentEdited": false` and a `"warning"` telling you to save explicitly
-(`shortcut cmd+s --app <app>` or `menu --path "File > Save" --app <app>`), or to re-run with
+(`keyboard shortcut cmd+s --app <app>` or `menu click --path "File > Save" --app <app>`), or to re-run with
 `--mode foreground` for a real `cmd+v`. This doesn't apply when the Paste menu item was pressed instead.
+
+With `--format interactive`, successful actions on an app include the updated `state` when available. If `stateNote` appears, inspect the app before continuing. Use `--format json` for the original receipt.
 
 #### Usage
 
 ```bash
-aux4 computer mac clipboard paste [--text <text>] [--app <name>] [--mode auto|background|foreground]
+aux4 computer mac clipboard paste [--text <text>] [--app <name>] [--mode auto|background|foreground] [--format interactive|json]
 ```
 
 --text   Text to put on the clipboard before pasting; omit to paste the current clipboard contents

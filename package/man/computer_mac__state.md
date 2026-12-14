@@ -1,20 +1,24 @@
 #### Description
 
+Agents should omit `--format` to keep the control references and action templates.
+
+The default `--format interactive` pairs each supported control’s `action` with a template in `commands`. Use the current `ref`. The native roles and geometry below are available with `--format json`.
+
 One call that tells an agent where things stand, without changing anything:
 
 - **`frontmost`** — the app in front (`name`, `pid`, `bundleId`)
 - **`app`** — the target app (`--app`, by name or bundle id, or the frontmost one): `name`, `pid`,
   `bundleId`, `hidden`, `frontmost`
-- **`windows`** — its windows (up to 20): `title`, `ref`, `frame`, and `main` / `focused` / `minimized`
+- **`window list`** — its windows (up to 20): `title`, `ref`, `frame`, and `main` / `focused` / `minimized`
   when true, `subrole` when it isn't a standard window
-- **`focused`** — the focused element, in the same shape as a `find` match (`ref`, `role`, `label`,
+- **`focused`** — the focused element, in the same shape as a `element find` match (`ref`, `role`, `label`,
   `value`, `frame`, `center`, `windowCenter`), or `null`
-- **`dialog`** — the open alert / sheet / dialog / save or open panel, as `dialog` reports it, or `null`
+- **`dialog read`** — the open alert / sheet / dialog / save or open panel, as `dialog read` reports it, or `null`
 - **`elements`** — a compact tree of the open dialog, or else of the focused (or main) window: only
   actionable and text elements (buttons, checkboxes, pop-ups, fields, text, links, sliders…), each with
   `ref`, `role`, `label`, `value` (both cut at 80 characters), `frame` (whole points), `subrole` for
   untitled window buttons (`AXCloseButton`…), `enabled:false` / `focused:true` when so. `root` is the
-  ref of the window or dialog the tree starts at. `label` falls back the same way `dialog`/`find`/`read`
+  ref of the window or dialog the tree starts at. `label` falls back the same way `dialog read`/`element find`/`element read`
   do when an element has no `AXTitle`/`AXDescription`: its `AXTitleUIElement`, then the nearest static
   text to its left on the same row, then the nearest one directly above.
 
@@ -29,7 +33,7 @@ opens or closes, take a new `state` before acting on a ref.
 #### Usage
 
 ```bash
-aux4 computer mac state [--app <name|bundle id>] [--depth 3] [--limit 120]
+aux4 computer mac state [--app <name|bundle id>] [--depth 3] [--limit 120] [--format interactive|json]
 ```
 
 --app    App to describe (default: the frontmost app)
@@ -39,7 +43,7 @@ aux4 computer mac state [--app <name|bundle id>] [--depth 3] [--limit 120]
 #### Example
 
 ```bash
-aux4 computer mac state --app Calculator
+aux4 computer mac state --app Calculator --format json
 ```
 
 ```json

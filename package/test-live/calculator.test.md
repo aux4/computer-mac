@@ -12,12 +12,12 @@ separated by `|`; the first one found is pressed.
 ```
 
 ```beforeAll
-aux4 computer mac open Calculator > /dev/null
+aux4 computer mac app open Calculator > /dev/null
 sleep 1
 ```
 
 ```afterAll
-aux4 computer mac quit Calculator --force true > /dev/null 2>&1 || true
+aux4 computer mac app quit Calculator --force true > /dev/null 2>&1 || true
 ```
 
 ## permissions
@@ -25,7 +25,7 @@ aux4 computer mac quit Calculator --force true > /dev/null 2>&1 || true
 ### should have Accessibility and Screen Recording granted on this runner
 
 ```execute
-aux4 computer mac permissions | jq -c '.accessibility.granted and .screenRecording.granted'
+aux4 computer mac provider permissions | jq -c '.accessibility.granted and .screenRecording.granted'
 ```
 
 ```expect
@@ -45,10 +45,10 @@ press() {
   local keys="$1" REF=""
   IFS='|' read -ra CANDIDATES <<< "$keys"
   for key in "${CANDIDATES[@]}"; do
-    REF=$(aux4 computer mac find "$key" --role AXButton --app Calculator | jq -r --arg k "$key" '[.matches[] | select(.label == $k)][0].ref // .matches[0].ref // empty')
+    REF=$(aux4 computer mac element find "$key" --role AXButton --app Calculator | jq -r --arg k "$key" '[.matches[] | select(.label == $k)][0].ref // .matches[0].ref // empty')
     [ -n "$REF" ] && break
   done
-  aux4 computer mac click --element "$REF" --app Calculator > /dev/null
+  aux4 computer mac element click --element "$REF" --app Calculator > /dev/null
   sleep 0.3
 }
 for keys in "All Clear|Clear|AC|C" "2" "5" "6" "Multiply|multiply|×|*"; do press "$keys"; done
@@ -92,8 +92,8 @@ aux4 computer mac wait --app Calculator --text 1792 --source ocr --timeout 10s |
 ### should find the result via accessibility (1792 or grouped 1,792)
 
 ```execute
-R=$(aux4 computer mac find "1,792" --app Calculator)
-echo "$R" | jq -e '.matches | length > 0' > /dev/null || R=$(aux4 computer mac find "1792" --app Calculator)
+R=$(aux4 computer mac element find "1,792" --app Calculator)
+echo "$R" | jq -e '.matches | length > 0' > /dev/null || R=$(aux4 computer mac element find "1792" --app Calculator)
 echo "$R" | jq -c '.matches | length > 0'
 ```
 
@@ -104,7 +104,7 @@ true
 ### should screenshot a single window without crashing
 
 ```execute
-aux4 computer mac screenshot --app Calculator --output /tmp/computer-mac-calculator.png | jq -c '.width > 0'
+aux4 computer mac screen capture --app Calculator --output /tmp/computer-mac-calculator.png | jq -c '.width > 0'
 ```
 
 ```expect
@@ -116,7 +116,7 @@ true
 ### should report Calculator's state shape
 
 ```execute
-aux4 computer mac state --app Calculator | jq -c '{name: (.app.name == "Calculator"), pid: (.app.pid | type == "number"), windows: (.windows | length > 0), hasFocused: has("focused"), dialog, elements: (.elements | length > 0), frontmostPid: (.frontmost.pid | type == "number")}'
+aux4 computer mac state --format json --app Calculator | jq -c '{name: (.app.name == "Calculator"), pid: (.app.pid | type == "number"), windows: (.windows | length > 0), hasFocused: has("focused"), dialog, elements: (.elements | length > 0), frontmostPid: (.frontmost.pid | type == "number")}'
 ```
 
 ```expect

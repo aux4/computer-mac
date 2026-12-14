@@ -9,11 +9,11 @@ fullscreen, raise (foreground-only), close, and app hide/unhide.
 
 ```beforeAll
 echo "Opened by aux4/computer-mac CI" > /tmp/computer-mac-open-test.txt
-aux4 computer mac open --file /tmp/computer-mac-open-test.txt --app com.apple.TextEdit --wait 20s > /dev/null
+aux4 computer mac app open --file /tmp/computer-mac-open-test.txt --app com.apple.TextEdit --wait 20s > /dev/null
 ```
 
 ```afterAll
-aux4 computer mac quit TextEdit --force true > /dev/null 2>&1 || true
+aux4 computer mac app quit TextEdit --force true > /dev/null 2>&1 || true
 ```
 
 ## listing and geometry
@@ -114,8 +114,8 @@ aux4 computer mac window raise --app TextEdit --mode background
 ### should hide and read it back from apps
 
 ```execute
-aux4 computer mac hide TextEdit | jq -c '{hidden, changed, mode}'
-aux4 computer mac apps | jq -c '[.apps[] | select(.name == "TextEdit")][0].hidden'
+aux4 computer mac app hide TextEdit | jq -c '{hidden, changed, mode}'
+aux4 computer mac app list | jq -c '[.apps[] | select(.name == "TextEdit")][0].hidden'
 ```
 
 ```expect:partial
@@ -126,8 +126,8 @@ true
 ### should report no change hiding an already-hidden app, then unhide
 
 ```execute
-aux4 computer mac hide TextEdit | jq -c '.changed'
-aux4 computer mac unhide TextEdit | jq -c '{hidden, changed}'
+aux4 computer mac app hide TextEdit | jq -c '.changed'
+aux4 computer mac app unhide TextEdit | jq -c '{hidden, changed}'
 ```
 
 ```expect:partial
@@ -140,8 +140,8 @@ false
 ### should warn that a background Accessibility edit does not mark the document edited
 
 ```execute
-AREA=$(aux4 computer mac find "" --role AXTextArea --app TextEdit | jq -r '.matches[0].ref')
-aux4 computer mac set --app TextEdit --element "$AREA" --value "Set silently by aux4/computer-mac CI" --mode background | jq -c '{documentEdited, warns: (.warning | test("does not mark the document edited")), after}'
+AREA=$(aux4 computer mac element find "" --role AXTextArea --app TextEdit | jq -r '.matches[0].ref')
+aux4 computer mac element set --app TextEdit --element "$AREA" --value "Set silently by aux4/computer-mac CI" --mode background | jq -c '{documentEdited, warns: (.warning | test("does not mark the document edited")), after}'
 ```
 
 ```expect

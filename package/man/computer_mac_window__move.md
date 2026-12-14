@@ -6,10 +6,12 @@ display) by setting its accessibility position, in the background. Returns the w
 
 A full-screen window, or one whose app doesn't allow moving it, is refused with an error naming the reason.
 
+With `--format interactive`, successful actions on an app include the updated `state` when available. If `stateNote` appears, inspect the app before continuing. Use `--format json` for the original receipt.
+
 #### Usage
 
 ```bash
-aux4 computer mac window move --x <points> --y <points> [--app <name>] [--title <title> | --index <n>] [--mode <auto|background|foreground>]
+aux4 computer mac window move --x <points> --y <points> [--app <name>] [--title <title> | --index <n>] [--mode <auto|background|foreground>] [--format interactive|json]
 ```
 
 --app     App whose window to use: name or bundle id (default: the frontmost app)

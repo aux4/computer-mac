@@ -82,7 +82,7 @@ jobs:
       # The test step installed aux4, aux4/test, this package and aux4/computer.
       - name: Conformance
         shell: bash
-        run: aux4 computer conformance --provider mac
+        run: aux4 computer provider conformance --provider mac
 
       # The Swift binaries can only be built on macOS, but the publish step of
       # aux4/action runs in Docker, which macOS runners don't have. Hand the

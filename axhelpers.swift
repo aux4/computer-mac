@@ -231,5 +231,5 @@ func documentEditWarning(_ element: AXUIElement, app: String) -> (documentEdited
 // documentEditWarningMessage builds the warning text; shared with the AUX4_COMPUTER_MAC_SIMULATE_DOCUMENT_EDIT
 // dry-run seam so the real and simulated outputs are the same shape.
 func documentEditWarningMessage(_ app: String) -> String {
-    return "This edit went through Accessibility, not real keystrokes: \(app) does not mark the document edited, so closing the window now would discard it without asking. Save explicitly first (e.g. 'shortcut cmd+s --app \(app)' or 'menu --path \"File > Save\" --app \(app)'), or re-run with --mode foreground to type real keystrokes."
+    return "This edit went through Accessibility, not real keystrokes: \(app) does not mark the document edited, so closing the window now would discard it without asking. Save explicitly first (e.g. 'keyboard shortcut cmd+s --app \(app)' or 'menu click --path \"File > Save\" --app \(app)'), or re-run with --mode foreground to type real keystrokes."
 }

@@ -8,18 +8,18 @@ it actually changed the key count and, when refreshed, the check mark), and a mi
 ```
 
 ```beforeAll
-aux4 computer mac open Calculator > /dev/null
+aux4 computer mac app open Calculator > /dev/null
 sleep 1
 ```
 
 ```afterAll
-aux4 computer mac quit Calculator --force true > /dev/null 2>&1 || true
+aux4 computer mac app quit Calculator --force true > /dev/null 2>&1 || true
 ```
 
 ### should list View in the menu
 
 ```execute
-aux4 computer mac menu --app Calculator | jq -c '[.menus[].title] | index("View") != null'
+aux4 computer mac menu list --app Calculator | jq -c '[.menus[].title] | index("View") != null'
 ```
 
 ```expect
@@ -29,10 +29,10 @@ true
 ### should switch to Scientific in the background and add keys
 
 ```execute
-BASIC=$(aux4 computer mac find "" --role AXButton --app Calculator | jq '.matches | length')
-aux4 computer mac menu --app Calculator --path "View > Scientific" --mode background | jq -c '{mode, pressed}'
+BASIC=$(aux4 computer mac element find "" --role AXButton --app Calculator | jq '.matches | length')
+aux4 computer mac menu click --app Calculator --path "View > Scientific" --mode background | jq -c '{mode, pressed}'
 sleep 1
-SCI=$(aux4 computer mac find "" --role AXButton --app Calculator | jq '.matches | length')
+SCI=$(aux4 computer mac element find "" --role AXButton --app Calculator | jq '.matches | length')
 jq -n -c --argjson b "$BASIC" --argjson s "$SCI" '($s > $b)'
 ```
 
@@ -44,7 +44,7 @@ true
 ### should report a check mark on some macOS versions (warn, don't gate)
 
 ```execute
-aux4 computer mac menu --app Calculator | jq -e '[.menus[] | select(.title == "View") | .children[] | select(.title == "Scientific")][0].checked == true' > /dev/null && echo true || echo "warn: no check mark on this macOS"
+aux4 computer mac menu list --app Calculator | jq -e '[.menus[] | select(.title == "View") | .children[] | select(.title == "Scientific")][0].checked == true' > /dev/null && echo true || echo "warn: no check mark on this macOS"
 ```
 
 ```expect:partial
@@ -54,10 +54,10 @@ aux4 computer mac menu --app Calculator | jq -e '[.menus[] | select(.title == "V
 ### should switch back to Basic
 
 ```execute
-SCI_BEFORE=$(aux4 computer mac find "" --role AXButton --app Calculator | jq '.matches | length')
-aux4 computer mac menu --app Calculator --path "view > basic" --mode background | jq -c '{mode, path}'
+SCI_BEFORE=$(aux4 computer mac element find "" --role AXButton --app Calculator | jq '.matches | length')
+aux4 computer mac menu click --app Calculator --path "view > basic" --mode background | jq -c '{mode, path}'
 sleep 1
-BASIC_AFTER=$(aux4 computer mac find "" --role AXButton --app Calculator | jq '.matches | length')
+BASIC_AFTER=$(aux4 computer mac element find "" --role AXButton --app Calculator | jq '.matches | length')
 jq -n -c --argjson before "$SCI_BEFORE" --argjson after "$BASIC_AFTER" '($after < $before)'
 ```
 
@@ -69,7 +69,7 @@ true
 ### should reject a missing menu item and list the available ones
 
 ```execute
-aux4 computer mac menu --app Calculator --path "View > No Such Item"
+aux4 computer mac menu click --app Calculator --path "View > No Such Item"
 ```
 
 ```error:partial

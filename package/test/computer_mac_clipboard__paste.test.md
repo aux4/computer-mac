@@ -59,6 +59,6 @@ AUX4_COMPUTER_MAC_DRY_RUN=1 AUX4_COMPUTER_MAC_SIMULATE_DOCUMENT_EDIT=1 aux4 comp
   "dryRun": true,
   "mode": "background",
   "pasted": "hello",
-  "warning": "This edit went through Accessibility, not real keystrokes: TextEdit does not mark the document edited, so closing the window now would discard it without asking. Save explicitly first (e.g. 'shortcut cmd+s --app TextEdit' or 'menu --path \"File > Save\" --app TextEdit'), or re-run with --mode foreground to type real keystrokes."
+  "warning": "This edit went through Accessibility, not real keystrokes: TextEdit does not mark the document edited, so closing the window now would discard it without asking. Save explicitly first (e.g. 'keyboard shortcut cmd+s --app TextEdit' or 'menu click --path \"File > Save\" --app TextEdit'), or re-run with --mode foreground to type real keystrokes."
 }
 ```

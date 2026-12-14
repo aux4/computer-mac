@@ -3,10 +3,12 @@
 Restores a minimized window from the Dock (`AXMinimized` false) without bringing its app to the front. Use
 `--title` or `--index` to pick a minimized window: a minimized window is usually not the app's main window.
 
+With `--format interactive`, successful actions on an app include the updated `state` when available. If `stateNote` appears, inspect the app before continuing. Use `--format json` for the original receipt.
+
 #### Usage
 
 ```bash
-aux4 computer mac window restore [--app <name>] [--title <title> | --index <n>] [--mode <auto|background|foreground>]
+aux4 computer mac window restore [--app <name>] [--title <title> | --index <n>] [--mode <auto|background|foreground>] [--format interactive|json]
 ```
 
 --app     App whose window to use: name or bundle id (default: the frontmost app)

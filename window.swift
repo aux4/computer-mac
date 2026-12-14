@@ -239,9 +239,9 @@ func cmdWindow(_ args: [String]) {
             out["method"] = "AXPress"
             out["closed"] = closed
             if let d = dialog ?? (closed ? nil : findDialog(target)) {
-                // An unsaved document asks first: answer with 'dialog --press'.
+                // An unsaved document asks first: answer with 'dialog click --button'.
                 out["dialog"] = dialogJSON(d)
-                out["note"] = "\(target.name) asked before closing: answer with 'aux4 computer mac dialog --app \"\(target.name)\" --press <button>'"
+                out["note"] = "\(target.name) asked before closing: answer with 'aux4 computer mac dialog click --app \"\(target.name)\" --button <button>'"
             }
             if closed {
                 out["after"] = NSNull()
@@ -350,8 +350,8 @@ func cmdQuit(_ args: [String]) {
     if let d = dialog {
         out["dialog"] = dialogJSON(d)
         out["note"] = hadDialog
-            ? "\(name) has a dialog open that keeps it from quitting: answer it with 'aux4 computer mac dialog --app \"\(name)\" --press <button>', then quit again"
-            : "\(name) asked before quitting: answer with 'aux4 computer mac dialog --app \"\(name)\" --press <button>' (it quits after), or --press Cancel to keep it running"
+            ? "\(name) has a dialog open that keeps it from quitting: answer it with 'aux4 computer mac dialog click --app \"\(name)\" --button <button>', then quit again"
+            : "\(name) asked before quitting: answer with 'aux4 computer mac dialog click --app \"\(name)\" --button <button>' (it quits after), or --button Cancel to keep it running"
         printJSON(out)
         return
     }

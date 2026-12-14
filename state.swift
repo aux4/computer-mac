@@ -341,8 +341,8 @@ func cmdState(_ args: [String]) {
     if total > elements.count || cutShort {
         out["truncated"] = true
         out["note"] = cutShort
-            ? "stopped walking after \(visited) elements: showing \(elements.count); use 'find' or 'read' for more"
-            : "showing \(elements.count) of \(total) elements: raise --limit or use 'find'/'read'"
+            ? "stopped walking after \(visited) elements: showing \(elements.count); use 'element find' or 'element read' for more"
+            : "showing \(elements.count) of \(total) elements: raise --limit or use 'element find'/'element read'"
     }
     printJSON(out)
 }

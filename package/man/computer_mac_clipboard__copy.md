@@ -12,10 +12,12 @@ works, `auto` falls back to a real `cmd+c` (the app is brought forward, then the
 and cursor are restored). `--mode background` errors instead of falling back; `--mode foreground` always
 presses `cmd+c`.
 
+With `--format interactive`, successful actions on an app include the updated `state` when available. If `stateNote` appears, inspect the app before continuing. Use `--format json` for the original receipt.
+
 #### Usage
 
 ```bash
-aux4 computer mac clipboard copy [--text <text>] [--app <name>] [--mode auto|background|foreground]
+aux4 computer mac clipboard copy [--text <text>] [--app <name>] [--mode auto|background|foreground] [--format interactive|json]
 ```
 
 --text   Text to put on the clipboard directly; omit to copy the current selection

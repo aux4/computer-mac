@@ -9,19 +9,19 @@ clicking a mark's ref presses the right button.
 ```
 
 ```beforeAll
-aux4 computer mac open Calculator > /dev/null
+aux4 computer mac app open Calculator > /dev/null
 sleep 1
 mkdir -p /tmp/computer-mac-live-screenshots
 ```
 
 ```afterAll
-aux4 computer mac quit Calculator --force true > /dev/null 2>&1 || true
+aux4 computer mac app quit Calculator --force true > /dev/null 2>&1 || true
 ```
 
 ### should annotate at least 10 numbered marks with full metadata
 
 ```execute
-aux4 computer mac screenshot --app Calculator --annotate true --output /tmp/computer-mac-live-screenshots/calculator-annotated.png | tee /tmp/computer-mac-annotate.json | jq -c '{annotated, hasMarks: (.marks | length >= 10), numbered: ([.marks[].n] == [range(1; (.marks | length) + 1)]), complete: ([.marks[] | has("ref") and has("center") and has("windowCenter") and has("image")] | all)}'
+aux4 computer mac screen capture --app Calculator --annotate true --output /tmp/computer-mac-live-screenshots/calculator-annotated.png | tee /tmp/computer-mac-annotate.json | jq -c '{annotated, hasMarks: (.marks | length >= 10), numbered: ([.marks[].n] == [range(1; (.marks | length) + 1)]), complete: ([.marks[] | has("ref") and has("center") and has("windowCenter") and has("image")] | all)}'
 ```
 
 ```expect
@@ -32,7 +32,7 @@ aux4 computer mac screenshot --app Calculator --annotate true --output /tmp/comp
 
 ```execute
 MARK=$(jq -c '[.marks[] | select(.label == "7")][0]' /tmp/computer-mac-annotate.json)
-SEVEN=$(aux4 computer mac find 7 --role AXButton --app Calculator | jq -c '[.matches[] | select(.label == "7")][0]')
+SEVEN=$(aux4 computer mac element find 7 --role AXButton --app Calculator | jq -c '[.matches[] | select(.label == "7")][0]')
 jq -n -c --argjson m "$MARK" --argjson b "$SEVEN" '($m.ref == $b.ref) and ($m.center.x >= $b.frame.x and $m.center.x <= ($b.frame.x + $b.frame.width) and $m.center.y >= $b.frame.y and $m.center.y <= ($b.frame.y + $b.frame.height))'
 ```
 
@@ -54,7 +54,7 @@ true
 ### should truncate to --limit 3 marks and report it in --note
 
 ```execute
-aux4 computer mac screenshot --app Calculator --annotate true --roles all --limit 3 | jq -c '{count: (.marks | length), truncated, noted: (.note | test("--limit 3"))}'
+aux4 computer mac screen capture --app Calculator --annotate true --roles all --limit 3 | jq -c '{count: (.marks | length), truncated, noted: (.note | test("--limit 3"))}'
 ```
 
 ```expect
@@ -64,10 +64,10 @@ aux4 computer mac screenshot --app Calculator --annotate true --roles all --limi
 ### should click the 7 mark's ref and press the 7 button
 
 ```execute
-CLEAR=$(aux4 computer mac find clear --role AXButton --app Calculator | jq -r '.matches[0].ref // empty')
-if [ -n "$CLEAR" ]; then aux4 computer mac click --element "$CLEAR" --app Calculator --mode background > /dev/null; sleep 0.3; fi
+CLEAR=$(aux4 computer mac element find clear --role AXButton --app Calculator | jq -r '.matches[0].ref // empty')
+if [ -n "$CLEAR" ]; then aux4 computer mac element click --element "$CLEAR" --app Calculator --mode background > /dev/null; sleep 0.3; fi
 MARK=$(jq -c '[.marks[] | select(.label == "7")][0]' /tmp/computer-mac-annotate.json)
-aux4 computer mac click --element "$(echo "$MARK" | jq -r .ref)" --app Calculator --mode background | jq -c '{mode, label: .element.label}'
+aux4 computer mac element click --element "$(echo "$MARK" | jq -r .ref)" --app Calculator --mode background | jq -c '{mode, label: .element.label}'
 ```
 
 ```expect
@@ -84,7 +84,7 @@ aux4 computer mac click --element "$(echo "$MARK" | jq -r .ref)" --app Calculato
 # The display can take a moment to update on slower runners: poll instead of a fixed sleep.
 SHOWN=false
 for i in $(seq 1 15); do
-  SHOWN=$(aux4 computer mac find "" --role AXStaticText --app Calculator | jq -c '[.matches[] | select(((.value // "") | tostring | gsub("[^0-9]"; "")) == "7" or .label == "7")] | length > 0')
+  SHOWN=$(aux4 computer mac element find "" --role AXStaticText --app Calculator | jq -c '[.matches[] | select(((.value // "") | tostring | gsub("[^0-9]"; "")) == "7" or .label == "7")] | length > 0')
   [ "$SHOWN" = "true" ] && break
   sleep 0.2
 done

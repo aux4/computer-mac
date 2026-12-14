@@ -4,10 +4,12 @@ Enters (`true`, the default) or leaves (`false`) full screen by setting the wind
 waits (up to 5s) for it to take effect. Entering full screen moves the window to its own Space, which macOS shows;
 it is not something to do on a Mac someone is using without asking.
 
+With `--format interactive`, successful actions on an app include the updated `state` when available. If `stateNote` appears, inspect the app before continuing. Use `--format json` for the original receipt.
+
 #### Usage
 
 ```bash
-aux4 computer mac window fullscreen [true|false] [--app <name>] [--title <title> | --index <n>] [--mode <auto|background|foreground>]
+aux4 computer mac window fullscreen [true|false] [--app <name>] [--title <title> | --index <n>] [--mode <auto|background|foreground>] [--format interactive|json]
 ```
 
 --app     App whose window to use: name or bundle id (default: the frontmost app)

@@ -4,10 +4,12 @@ Resizes a window to `--width`/`--height` points by setting its accessibility siz
 them to keep the other side as it is. Apps enforce their own minimum and maximum sizes: when the window ends up at a
 different size than asked, the result has a `note` with the size it kept.
 
+With `--format interactive`, successful actions on an app include the updated `state` when available. If `stateNote` appears, inspect the app before continuing. Use `--format json` for the original receipt.
+
 #### Usage
 
 ```bash
-aux4 computer mac window resize [--width <points>] [--height <points>] [--app <name>] [--title <title> | --index <n>] [--mode <auto|background|foreground>]
+aux4 computer mac window resize [--width <points>] [--height <points>] [--app <name>] [--title <title> | --index <n>] [--mode <auto|background|foreground>] [--format interactive|json]
 ```
 
 --app     App whose window to use: name or bundle id (default: the frontmost app)

@@ -37,7 +37,7 @@ aux4 computer mac state --app ThisAppDoesNotExist12345
 ### should describe the app, its windows, focus, dialog and elements
 
 ```execute
-aux4 computer mac state --app Finder | jq -c '{name: .app.name, bundleId: .app.bundleId, hidden: (.app.hidden | type), frontmost: (.frontmost.pid | type), windows: (.windows | type), focused: has("focused"), dialog: has("dialog"), elements: (.elements | type), depth}'
+aux4 computer mac state --app Finder --format json | jq -c '{name: .app.name, bundleId: .app.bundleId, hidden: (.app.hidden | type), frontmost: (.frontmost.pid | type), windows: (.windows | type), focused: has("focused"), dialog: has("dialog"), elements: (.elements | type), depth}'
 ```
 
 ```expect
@@ -57,7 +57,7 @@ aux4 computer mac state --app com.apple.finder --depth 0 | jq -c '{name: .app.na
 ### should cap the elements and say so
 
 ```execute
-aux4 computer mac state --app Finder --limit 1 | jq -c '{n: (.elements | length <= 1), noted: (if .truncated then (.note | test("showing 1 of")) else true end)}'
+aux4 computer mac state --app Finder --limit 1 --format json | jq -c '{n: (.elements | length <= 1), noted: (if .truncated then (.note | test("showing 1 (of|elements)|stopped walking after [0-9]+ elements: showing 1;")) else true end)}'
 ```
 
 ```expect

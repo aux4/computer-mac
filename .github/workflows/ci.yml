@@ -50,7 +50,7 @@ jobs:
       # The test step installed aux4, aux4/test, this package and aux4/computer.
       - name: Conformance
         shell: bash
-        run: aux4 computer conformance --provider mac
+        run: aux4 computer provider conformance --provider mac
 
   # The same live UI test the publish gate runs, so a branch shows it before reaching dev.
   test-live:

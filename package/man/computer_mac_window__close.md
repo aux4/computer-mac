@@ -4,10 +4,10 @@ Closes a window by pressing its close button through Accessibility, in the backg
 window went away (`after` is `null`).
 
 When the app asks first (an unsaved document shows a "save changes?" sheet), `closed` is `false` and the result
-includes the `dialog` (kind, text, buttons, fields, as `dialog` reports it) and a `note`; answer it with
-`dialog --app <name> --press <button>`. A document that was saved to a file closes without asking (macOS saves it).
+includes the `dialog read` (kind, text, buttons, fields, as `dialog read` reports it) and a `note`; answer it with
+`dialog click --app <name> --button <button>`. A document that was saved to a file closes without asking (macOS saves it).
 
-**Note:** text written through Accessibility (`set --value`, or `type` in the background) doesn't mark the document as
+**Note:** text written through Accessibility (`element set --value`, or `keyboard type` in the background) doesn't mark the document as
 edited, so the app may close it without asking and the text is lost. Save first when it matters.
 
 #### Usage

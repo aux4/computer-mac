@@ -3,7 +3,7 @@ import Foundation
 // MARK: - action log + stop switch
 //
 // The stop switch and the action log are SHARED with aux4/computer (the core) and every other
-// computer provider (contract v1), so a direct `aux4 computer mac ...` call can't bypass a stop
+// computer provider (contract v2), so a direct `aux4 computer mac ...` call can't bypass a stop
 // turned on with `aux4 computer stop`:
 //
 //   state dir   ~/Library/Application Support/aux4-computer  (env AUX4_COMPUTER_STATE_DIR overrides it)
@@ -103,12 +103,13 @@ func stopReason() -> String? {
 }
 
 // Commands that send input or change state, with the names of their positional arguments (the
-// order the package's .aux4 passes them). menu and dialog only act with --path / --press.
+// order the package's .aux4 passes them). menu and dialog only act with --path / --button.
 let actionArgNames: [String: [String]] = [
     "click": ["x", "y", "button", "count", "element", "app", "mode"],
     "move": ["x", "y"],
     "drag": ["x", "y", "toX", "toY"],
-    "scroll": ["x", "y", "dx", "dy", "app", "mode"],
+    "scroll": ["x", "y", "dx", "dy", "app", "mode", "direction"],
+    "screenshot": ["output", "display", "app", "maxWidth", "annotate", "roles", "limit", "region", "clipboard"],
     "type": ["text", "delay", "app", "mode"],
     "shortcut": ["keys", "delay", "app", "mode"],
     "clipboard-copy": ["text", "app", "mode"],
@@ -131,7 +132,22 @@ func actionArgNamesFor(_ command: String, _ args: [String]) -> [String] {
     return actionArgNames[command] ?? []
 }
 
+func actionPath(_ command: String, _ args: [String]) -> String {
+    switch command {
+    case "window": return "window " + argAt(args, 0).lowercased()
+    case "click": return argAt(args, 4).isEmpty ? "mouse click" : "element click"
+    case "move", "drag", "scroll": return "mouse " + command
+    case "shortcut", "type": return "keyboard " + command
+    case "open", "focus", "hide", "unhide", "quit": return "app " + command
+    case "set", "select": return "element " + command
+    case "menu", "dialog": return command + " click"
+    case "screenshot": return "screen capture"
+    default: return command.replacingOccurrences(of: "-", with: " ")
+    }
+}
+
 func isActionInvocation(_ command: String, _ args: [String]) -> Bool {
+    if command == "screenshot" { return argAt(args, 8).lowercased() == "true" }
     guard actionArgNames[command] != nil else { return false }
     if command == "menu" { return !argAt(args, 1).isEmpty }
     if command == "dialog" { return !argAt(args, 1).isEmpty }
@@ -160,9 +176,7 @@ final class ActionLog: @unchecked Sendable {
             named[name] = (name == "text" || name == "value") ? truncatedForLog(v) : v
         }
         lock.lock()
-        var logged = command.replacingOccurrences(of: "-", with: " ")
-        if command == "window" { logged += " " + argAt(positional, 0).lowercased() }
-        self.command = logged
+        self.command = actionPath(command, positional)
         self.args = named
         self.start = Date()
         lock.unlock()
