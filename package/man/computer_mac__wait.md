@@ -101,3 +101,18 @@ aux4 computer mac wait --app Calculator --text 1793 --timeout 2s
 ```json
 {"condition":{"app":"Calculator","gone":false,"source":"auto","text":"1793"},"error":"Timed out after 2s waiting for text '1793' in Calculator to appear","seen":{"ax":["Calculator","256 × 7","1,792","Delete","All Clear","Percent","Divide","7","8","9","Multiply"],"ocr":["256×7","1,792","AC","%","7","8","9"],"running":true,"window":true},"timeout":2,"waited":2.1}
 ```
+
+#### Waiting for a change or a stable view
+
+```bash
+aux4 computer wait --app Editor --change true --stable 500ms --timeout 10s
+aux4 computer wait --app Editor --dialog true
+aux4 computer wait --app Editor --focus true
+aux4 computer wait --app Editor --element 0.3 --enabled true --value Ready
+aux4 computer watch --app Editor --interval 250ms --timeout 30s
+aux4 computer screen watch --region 10,20,400,300 --limit 1 --timeout 5s
+```
+
+The first sample sets the baseline. `--stable` alone can succeed without any change. Add `--change true` to require a transition first. Text, role and disappearance checks still use the provider’s native wait. Run them separately from change checks.
+
+A watch emits one JSON object per change. Events include `element.changed`, `element.added`, `element.removed`, `dialog.opened`, `dialog.closed`, `focused.changed`, `windows.changed` and `screen.changed`. Screen observation compares captured PNGs, returns hashes and removes each temporary image. Use `screen capture` for the actual pixels. A fixed region uses display coordinates and cannot be combined with an app. Sampling can miss brief changes between observations.

@@ -18,3 +18,5 @@ aux4 computer mac clipboard read
 ```json
 {"text":"hello"}
 ```
+
+- `--output`  Destination .png or UTF-8 file.

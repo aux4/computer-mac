@@ -303,3 +303,22 @@ func setOption(_ element: AXUIElement, role: String, _ option: String) -> Backgr
     usleep(100_000)
     return .done(["method": "menu", "before": truncatedValue(before), "after": truncatedValue(axAnyValue(element, kAXValueAttribute))])
 }
+
+func cmdElementAction(_ command: String, _ args: [String]) {
+    let app = argAt(args, 0), ref = argAt(args, 1)
+    if ref.isEmpty { fail("--element is required") }
+    requireAccessibility()
+    if isDryRun() { printJSON(["dryRun": true, "element": ref, "method": command]); return }
+    let target = resolveTarget(app)
+    guard let element = resolveRef(target.axApp, ref) else { fail("Element not found for ref: " + ref) }
+    let result: AXError
+    if command == "element-invoke" {
+        result = AXUIElementPerformAction(element, kAXPressAction as CFString)
+    } else {
+        let attribute = command == "element-focus" ? kAXFocusedAttribute : kAXExpandedAttribute
+        result = AXUIElementSetAttributeValue(element, attribute as CFString,
+            command == "element-collapse" ? kCFBooleanFalse : kCFBooleanTrue)
+    }
+    guard result == .success else { fail("Accessibility refused " + command) }
+    printJSON(["app": target.name, "element": elementSummary(element), "method": command])
+}

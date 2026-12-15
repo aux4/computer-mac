@@ -50,3 +50,9 @@ aux4 computer mac element set --app TextEdit --element 0.0.0 --value "Replaced b
 ```json
 {"after":"Replaced by aux4 computer mac element set","app":"TextEdit","before":"Hello from aux4 computer-mac local check","element":{"label":"","ref":"0.0.0","role":"AXTextArea"},"method":"AXValue","mode":"background"}
 ```
+
+#### Action feedback
+
+Use `--feedback auto|changes|state|screen|none` to select feedback. Screen saves a temporary PNG. Add `--stable 300ms` to wait for a quiet accessibility view with auto, changes or state.
+
+Use `--expect-text` and/or `--expect-role`, or `--expect-dialog true|false`, with an optional `--timeout 5s`. Check `executed`, `changed`, `verified` and `elapsed` in the receipt. Failed verification exits nonzero after the action. Inspect before retrying.

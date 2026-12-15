@@ -320,6 +320,12 @@ func cmdState(_ args: [String]) {
                     }
                     if axBool(el, kAXEnabledAttribute) == false { e["enabled"] = false }
                     if axBool(el, kAXFocusedAttribute) == true { e["focused"] = true }
+                    var actions = [String]()
+                    if axSettable(el, kAXFocusedAttribute) { actions.append("focus") }
+                    if axActions(el).contains(kAXPressAction) { actions.append("invoke") }
+                    if axSettable(el, kAXExpandedAttribute) { actions.append(axBool(el, kAXExpandedAttribute) == true ? "collapse" : "expand") }
+                    if axSettable(el, kAXValueAttribute) && role != "AXSecureTextField" { actions.append("set") }
+                    e["actions"] = actions
                     elements.append(e)
                 }
                 if nextLevel >= depth { return }
