@@ -112,14 +112,18 @@ jq -c '{nameFieldLabel: ([.dialog.fields[] | select(.role == "AXTextField") | .l
 
 ```execute
 aux4 computer mac dialog click --app TextEdit --button Cancel --mode background | jq -c '{closed, pressed}'
-aux4 computer mac menu click --app TextEdit --path "File > Close" > /dev/null
-for i in $(seq 1 25); do
-  aux4 computer mac dialog read --app TextEdit > /tmp/computer-mac-save-panel-close.json
-  jq -e '.dialog != null' /tmp/computer-mac-save-panel-close.json > /dev/null && break
+# Cancel can dismiss the sheet before the document is ready to close.
+# Wait for the document, then use the window close action that waits for its sheet.
+aux4 computer mac wait --app TextEdit --text "Save panel label test" --source ax --timeout 4s > /dev/null || exit 1
+aux4 computer mac window close --app TextEdit > /tmp/computer-mac-save-panel-close.json || exit 1
+for i in $(seq 1 15); do
+  BUTTON=$(jq -r '[.dialog.buttons[]? | select(.enabled != false) | .title | select(test("^(Delete|Don.t Save)$"))][0] // empty' /tmp/computer-mac-save-panel-close.json)
+  [ -n "$BUTTON" ] && break
   sleep 0.2
+  aux4 computer mac dialog read --app TextEdit > /tmp/computer-mac-save-panel-close.json
 done
-BUTTON=$(jq -r '[.dialog.buttons[].title | select(test("^(Delete|Don.t Save)$"))][0] // empty' /tmp/computer-mac-save-panel-close.json)
-aux4 computer mac dialog click --app TextEdit --button "$BUTTON" --mode background | jq -c --arg b "$BUTTON" '{closed: true, pressed: (.pressed == $b)}'
+[ -n "$BUTTON" ] || { echo "No enabled discard button after closing the document" >&2; exit 1; }
+aux4 computer mac dialog click --app TextEdit --button "$BUTTON" --mode background | jq -c --arg b "$BUTTON" '{closed, pressed: (.pressed == $b)}'
 ```
 
 ```expect:partial
